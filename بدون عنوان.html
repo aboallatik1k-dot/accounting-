@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مختبر القيود المحاسبية — تدريب تفاعلي</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #131e33;
+      --surface-2: #1b2a46;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.11);
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .score-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: scale(0.98); }
+
+    button.primary {
+      background: var(--accent);
+      color: #062033;
+      border-color: transparent;
+    }
+
+    button.success {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    button.small {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .tx-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tx-card.status-ok { border-color: rgba(34, 197, 94, 0.55); }
+    .tx-card.status-bad { border-color: rgba(239, 68, 68, 0.55); }
+
+    .tx-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tx-num {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge.ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .badge.bad { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge.pending { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+
+    .tx-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      background: var(--bg);
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-2);
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .totals {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .balanced { color: #86efac; font-weight: 800; }
+    .unbalanced { color: #fca5a5; font-weight: 800; }
+
+    .tx-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+
+    .feedback ul {
+      margin: 6px 0 0;
+      padding-right: 18px;
+    }
+
+    .model-entry {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>📘 مختبر القيود المحاسبية</h1>
+        <div class="subtitle">تخطيط عربي (مدين / دائن على اليمين) • قيود بسيطة ومركبة • حفظ تلقائي بدون إنترنت</div>
+      </div>
+      <div class="toolbar">
+        <div class="score-box" id="scoreBox">النتيجة: 0 / 0</div>
+        <button class="primary" id="newBatchBtn">+ عمليات جديدة (5)</button>
+        <button class="success" id="gradeAllBtn">صحح الكل</button>
+        <button class="danger" id="resetAllBtn">مسح الكل</button>
+      </div>
+    </header>
+
+    <main id="txList"></main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'accounting_lab_v1';
+
+    const ACCOUNTS = [
+      { id: 'cash', name: 'الصندوق', type: 'asset' },
+      { id: 'bank', name: 'المصرف', type: 'asset' },
+      { id: 'ar', name: 'المدينون (الزبائن)', type: 'asset' },
+      { id: 'inventory', name: 'البضاعة / المخزون', type: 'asset' },
+      { id: 'furniture', name: 'الأثاث والتجهيزات', type: 'asset' },
+      { id: 'equipment', name: 'الآلات والمعدات', type: 'asset' },
+      { id: 'ap', name: 'الدائنون (الموردون)', type: 'liability' },
+      { id: 'notes_payable', name: 'أوراق الدفع', type: 'liability' },
+      { id: 'capital', name: 'رأس المال', type: 'equity' },
+      { id: 'sales', name: 'المبيعات', type: 'revenue' },
+      { id: 'purchases', name: 'المشتريات', type: 'expense' },
+      { id: 'rent', name: 'إيجار', type: 'expense' },
+      { id: 'salaries', name: 'الرواتب والأجور', type: 'expense' },
+      { id: 'utilities', name: 'كهرباء وماء واتصالات', type: 'expense' }
+    ];
+
+    const ACCOUNT_MAP = Object.fromEntries(ACCOUNTS.map(a => [a.id, a]));
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function roundAmt(n) {
+      return Math.round(n * 100) / 100;
+    }
+
+    const TEMPLATES = [
+      () => {
+        const amt = randInt(10, 60) * 100;
+        const viaBank = Math.random() < 0.5;
+        const acc = viaBank ? 'bank' : 'cash';
+        return {
+          text: `بدأ صاحب المنشأة أعماله بإيداع ${amt.toLocaleString()} في ${ACCOUNT_MAP[acc].name}.`,
+          kind: 'بسيط',
+          entries: [
+            { side: 'debit', accountId: acc, amount: amt },
+            { side: 'credit', accountId: 'capital', amount: amt }
+          ],
+          reason: `زيادة ${ACCOUNT_MAP[acc].name} (أصل) تجعله مديناً، وزيادة رأس المال (حقوق ملكية) تجعله دائناً.`
+        };
+      },
+      () => {
+        const total = randInt(10, 40) * 100;
+        const cashPart = roundAmt(total * 0.4);
+        const creditPart = roundAmt(total - cashPart);
+        return {
+          text: `شراء بضاعة بقيمة ${total.toLocaleString()}، دُفع ${cashPart.toLocaleString()} نقداً والباقي على الحساب.`,
+          kind: 'مركب',
+          entries: [
+            { side: 'debit', accountId: 'purchases', amount: total },
+            { side: 'credit', accountId: 'cash', amount: cashPart },
+            { side: 'credit', accountId: 'ap', amount: creditPart }
+          ],
+          reason: `المشتريات (مصروف) مدينة بكامل القيمة ${total.toLocaleString()}، ونقص الصندوق دائن بـ ${cashPart.toLocaleString()}، وظهور التزام للموردين (الدائنون) دائن بـ ${creditPart.toLocaleString()}.`
+        };
+      },
+      () => {
+        const total = randInt(12, 50) * 100;
+        const bankPart = roundAmt(total * 0.5);
+        const arPart = roundAmt(total - bankPart);
+        return {
+          text: `بيع بضاعة بقيمة ${total.toLocaleString()}، قُبض ${bankPart.toLocaleString()} بشيك/مصرف والباقي بالآجل.`,
+          kind: 'مركب',
+          entries: [
+            { side: 'debit', accountId: 'bank', amount: bankPart },
+            { side: 'debit', accountId: 'ar', amount: arPart },
+            { side: 'credit', accountId: 'sales', amount: total }
+          ],
+          reason: `المبيعات (إيراد) دائنة بكامل القيمة ${total.toLocaleString()}، وزيادة المصرف مدينة بـ ${bankPart.toLocaleString()}، وزيادة المدينين مدينة بـ ${arPart.toLocaleString()}.`
+        };
+      },
+      () => {
+        const amt = randInt(4, 25) * 100;
+        const exp = pick([
+          { id: 'rent', label: 'إيجار المحل' },
+          { id: 'salaries', label: 'رواتب الموظفين' },
+          { id: 'utilities', label: 'فاتورة كهرباء وماء' }
+        ]);
+        const viaBank = Math.random() < 0.4;
+        const payAcc = viaBank ? 'bank' : 'cash';
+        return {
+          text: `سُدّد ${exp.label} بمبلغ ${amt.toLocaleString()} عن طريق ${ACCOUNT_MAP[payAcc].name}.`,
+          kind: 'بسيط',
+          entries: [
+            { side: 'debit', accountId: exp.id, amount: amt },
+            { side: 'credit', accountId: payAcc, amount: amt }
+          ],
+          reason: `المصروف (${ACCOUNT_MAP[exp.id].name}) مدين بزيادة قيمته، و${ACCOUNT_MAP[payAcc].name} دائن بنقصه.`
+        };
+      },
+      () => {
+        const amt = randInt(5, 30) * 100;
+        const isCollect = Math.random() < 0.5;
+        if (isCollect) {
+          return {
+            text: `تحصيل مبلغ ${amt.toLocaleString()} نقداً من أحد الزبائن (المدينون) تسديداً لحسابه.`,
+            kind: 'بسيط',
+            entries: [
+              { side: 'debit', accountId: 'cash', amount: amt },
+              { side: 'credit', accountId: 'ar', amount: amt }
+            ],
+            reason: `زيادة الصندوق (أصل) تجعله مديناً، وانخفاض المدينين (أصل) يجعلهم دائنين.`
+          };
+        }
+        return {
+          text: `سداد مبلغ ${amt.toLocaleString()} من المصرف لأحد الموردين (الدائنون).`,
+          kind: 'بسيط',
+          entries: [
+            { side: 'debit', accountId: 'ap', amount: amt },
+            { side: 'credit', accountId: 'bank', amount: amt }
+          ],
+          reason: `انخفاض الدائنون (التزام) يجعلهم مدينين، وانخفاض المصرف (أصل) يجعله دائناً.`
+        };
+      },
+      () => {
+        const total = randInt(15, 55) * 100;
+        const cashPart = roundAmt(total * 0.3);
+        const notesPart = roundAmt(total - cashPart);
+        return {
+          text: `شراء أثاث وتجهيزات بقيمة ${total.toLocaleString()}، دُفع ${cashPart.toLocaleString()} نقداً والباقي بكمبيالة (أوراق دفع).`,
+          kind: 'مركب',
+          entries: [
+            { side: 'debit', accountId: 'furniture', amount: total },
+            { side: 'credit', accountId: 'cash', amount: cashPart },
+            { side: 'credit', accountId: 'notes_payable', amount: notesPart }
+          ],
+          reason: `الأثاث والتجهيزات مدين بكامل القيمة ${total.toLocaleString()}، والصندوق دائن بـ ${cashPart.toLocaleString()}، وأوراق الدفع دائنة بـ ${notesPart.toLocaleString()}.`
+        };
+      }
+    ];
+
+    function makeDefaultRows() {
+      return [
+        { id: 'r-' + Math.random().toString(36).slice(2, 7), side: 'debit', accountId: ACCOUNTS[0].id, amount: '' },
+        { id: 'r-' + Math.random().toString(36).slice(2, 7), side: 'credit', accountId: ACCOUNTS[6].id, amount: '' }
+      ];
+    }
+
+    function createTransaction(index) {
+      const tpl = pick(TEMPLATES)();
+      return {
+        id: 'tx-' + Date.now() + '-' + index + '-' + Math.random().toString(36).slice(2, 6),
+        text: tpl.text,
+        kind: tpl.kind,
+        modelEntries: tpl.entries,
+        reason: tpl.reason,
+        userRows: makeDefaultRows(),
+        grade: null // null | { ok: boolean, reasons: string[] }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { transactions: [] };
+        const parsed = JSON.parse(raw);
+        return { transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [] };
+      } catch {
+        return { transactions: [] };
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function aggregateRows(rows) {
+      const map = new Map();
+      for (const r of rows) {
+        const amt = Number(r.amount);
+        if (!r.accountId || !Number.isFinite(amt) || amt <= 0) continue;
+        const key = `${r.side}:${r.accountId}`;
+        map.set(key, roundAmt((map.get(key) || 0) + amt));
+      }
+      return map;
+    }
+
+    function gradeTransaction(tx) {
+      const reasons = [];
+      const userRows = tx.userRows || [];
+
+      const debitSum = roundAmt(userRows.filter(r => r.side === 'debit').reduce((s, r) => s + (Number(r.amount) || 0), 0));
+      const creditSum = roundAmt(userRows.filter(r => r.side === 'credit').reduce((s, r) => s + (Number(r.amount) || 0), 0));
+
+      if (debitSum <= 0 || creditSum <= 0) {
+        reasons.push('يجب إدخال طرف مدين وطرف دائن بمبالغ أكبر من الصفر.');
+      }
+      if (Math.abs(debitSum - creditSum) > 0.01) {
+        reasons.push(`القيد غير متوازن: مجموع المدين (${debitSum}) لا يساوي مجموع الدائن (${creditSum}).`);
+      }
+
+      const userMap = aggregateRows(userRows);
+      const modelMap = aggregateRows(tx.modelEntries);
+
+      for (const [key, expectedAmt] of modelMap.entries()) {
+        const [side, accId] = key.split(':');
+        const sideAr = side === 'debit' ? 'مدين' : 'دائن';
+        const accName = ACCOUNT_MAP[accId]?.name || accId;
+        const gotAmt = userMap.get(key) || 0;
+        if (Math.abs(gotAmt - expectedAmt) > 0.01) {
+          reasons.push(`في الطرف (${sideAr}) لحساب "${accName}": المتوقع ${expectedAmt}، والمدخل ${gotAmt}.`);
+        }
+      }
+
+      for (const [key, gotAmt] of userMap.entries()) {
+        if (!modelMap.has(key)) {
+          const [side, accId] = key.split(':');
+          const sideAr = side === 'debit' ? 'مدين' : 'دائن';
+          const accName = ACCOUNT_MAP[accId]?.name || accId;
+          reasons.push(`حساب زائد أو بجهة خاطئة: "${accName}" في الطرف (${sideAr}) بمبلغ ${gotAmt}.`);
+        }
+      }
+
+      const ok = reasons.length === 0;
+      if (ok) {
+        reasons.push('قيد صحيح ومتوازن! ' + tx.reason);
+      } else {
+        reasons.push('التوضيح المحاسبي: ' + tx.reason);
+      }
+
+      tx.grade = { ok, reasons };
+    }
+
+    function renderScore() {
+      const graded = state.transactions.filter(t => t.grade !== null);
+      const correct = graded.filter(t => t.grade.ok).length;
+      document.getElementById('scoreBox').textContent = `النتيجة: ${correct} / ${state.transactions.length}`;
+    }
+
+    function buildAccountOptions(selectedId) {
+      return ACCOUNTS.map(a =>
+        `<option value="${a.id}" ${a.id === selectedId ? 'selected' : ''}>${a.name}</option>`
+      ).join('');
+    }
+
+    function render() {
+      renderScore();
+      const container = document.getElementById('txList');
+      container.innerHTML = '';
+
+      if (!state.transactions.length) {
+        container.innerHTML = '<div class="empty">لا توجد عمليات بعد. اضغط على <strong>"عمليات جديدة (5)"</strong> للبدء.</div>';
+        return;
+      }
+
+      state.transactions.forEach((tx, idx) => {
+        const card = document.createElement('section');
+        card.className = 'tx-card' + (tx.grade ? (tx.grade.ok ? ' status-ok' : ' status-bad') : '');
+
+        const debitSum = roundAmt(tx.userRows.filter(r => r.side === 'debit').reduce((s, r) => s + (Number(r.amount) || 0), 0));
+        const creditSum = roundAmt(tx.userRows.filter(r => r.side === 'credit').reduce((s, r) => s + (Number(r.amount) || 0), 0));
+        const balanced = debitSum > 0 && Math.abs(debitSum - creditSum) < 0.01;
+
+        const badgeHtml = !tx.grade
+          ? '<span class="badge pending">لم يُصحح</span>'
+          : tx.grade.ok
+            ? '<span class="badge ok">صحيح ✓</span>'
+            : '<span class="badge bad">يحتاج مراجعة ✗</span>';
+
+        const modelHtml = tx.modelEntries.map(e =>
+          `${e.side === 'debit' ? 'من حـ/' : 'إلى حـ/'} ${ACCOUNT_MAP[e.accountId].name} (${e.amount})`
+        ).join(' — ');
+
+        card.innerHTML = `
+          <div class="tx-head">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span class="tx-num">عملية #${idx + 1}</span>
+              <span class="badge pending">قيد ${tx.kind}</span>
+              ${badgeHtml}
+            </div>
+            <button class="small danger" data-del-tx="${tx.id}">حذف العملية</button>
+          </div>
+          <p class="tx-text">${tx.text}</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:150px;">الطرف</th>
+                  <th>الحساب</th>
+                  <th style="width:160px;">المبلغ</th>
+                  <th style="width:70px;">حذف</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tx.userRows.map(r => `
+                  <tr>
+                    <td>
+                      <select data-row-side="${r.id}">
+                        <option value="debit" ${r.side === 'debit' ? 'selected' : ''}>مدين (من حـ/)</option>
+                        <option value="credit" ${r.side === 'credit' ? 'selected' : ''}>دائن (إلى حـ/)</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select data-row-acc="${r.id}">${buildAccountOptions(r.accountId)}</select>
+                    </td>
+                    <td>
+                      <input type="number" min="0" step="0.01" placeholder="0.00" value="${r.amount}" data-row-amt="${r.id}" />
+                    </td>
+                    <td>
+                      <button class="small danger" data-del-row="${r.id}" ${tx.userRows.length <= 2 ? 'disabled' : ''}>×</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="totals">
+            <span>مجموع المدين: <strong>${debitSum}</strong> | مجموع الدائن: <strong>${creditSum}</strong></span>
+            <span class="${balanced ? 'balanced' : 'unbalanced'}">${balanced ? 'متوازن ✓' : 'غير متوازن'}</span>
+          </div>
+          <div class="tx-actions">
+            <button class="small" data-add-row="${tx.id}">+ إضافة سطر (قيد مركب)</button>
+            <button class="small success" data-grade-tx="${tx.id}">صحح</button>
+          </div>
+          ${tx.grade ? `
+            <div class="feedback">
+              <strong>${tx.grade.ok ? 'ممتاز، حلك صحيح:' : 'أسباب الخطأ والتصحيح:'}</strong>
+              <ul>${tx.grade.reasons.map(reason => `<li>${reason}</li>`).join('')}</ul>
+              <div class="model-entry">القيد النموذجي: ${modelHtml}</div>
+            </div>
+          ` : ''}
+        `;
+
+        container.appendChild(card);
+      });
+
+      bindEvents();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('[data-row-side]').forEach(el => {
+        el.addEventListener('change', () => {
+          const rowId = el.dataset.rowSide;
+          for (const tx of state.transactions) {
+            const row = tx.userRows.find(r => r.id === rowId);
+            if (row) {
+              row.side = el.value;
+              tx.grade = null;
+              saveState();
+              render();
+              break;
+            }
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-row-acc]').forEach(el => {
+        el.addEventListener('change', () => {
+          const rowId = el.dataset.rowAcc;
+          for (const tx of state.transactions) {
+            const row = tx.userRows.find(r => r.id === rowId);
+            if (row) {
+              row.accountId = el.value;
+              tx.grade = null;
+              saveState();
+              break;
+            }
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-row-amt]').forEach(el => {
+        el.addEventListener('input', () => {
+          const rowId = el.dataset.rowAmt;
+          for (const tx of state.transactions) {
+            const row = tx.userRows.find(r => r.id === rowId);
+            if (row) {
+              row.amount = el.value;
+              tx.grade = null;
+              saveState();
+              renderScore();
+              break;
+            }
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-add-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tx = state.transactions.find(t => t.id === btn.dataset.addRow);
+          if (!tx) return;
+          tx.userRows.push({
+            id: 'r-' + Math.random().toString(36).slice(2, 7),
+            side: 'debit',
+            accountId: ACCOUNTS[0].id,
+            amount: ''
+          });
+          tx.grade = null;
+          saveState();
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-del-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rowId = btn.dataset.delRow;
+          for (const tx of state.transactions) {
+            if (tx.userRows.length <= 2) continue;
+            const before = tx.userRows.length;
+            tx.userRows = tx.userRows.filter(r => r.id !== rowId);
+            if (tx.userRows.length !== before) {
+              tx.grade = null;
+              saveState();
+              render();
+              break;
+            }
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-grade-tx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tx = state.transactions.find(t => t.id === btn.dataset.gradeTx);
+          if (!tx) return;
+          gradeTransaction(tx);
+          saveState();
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-del-tx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.transactions = state.transactions.filter(t => t.id !== btn.dataset.delTx);
+          saveState();
+          render();
+        });
+      });
+    }
+
+    document.getElementById('newBatchBtn').addEventListener('click', () => {
+      const startIdx = state.transactions.length;
+      for (let i = 0; i < 5; i++) {
+        state.transactions.push(createTransaction(startIdx + i));
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById('gradeAllBtn').addEventListener('click', () => {
+      state.transactions.forEach(gradeTransaction);
+      saveState();
+      render();
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      if (!confirm('مسح جميع العمليات والحلول والنتائج المحفوظة؟')) return;
+      state.transactions = [];
+      saveState();
+      render();
+    });
+
+    // لا يولد عمليات عند التحديث إذا كان هناك بيانات محفوظة؛ وإذا كانت أول مرة يبدأ بـ 5 عمليات
+    if (state.transactions.length === 0 && !localStorage.getItem(STORAGE_KEY)) {
+      for (let i = 0; i < 5; i++) {
+        state.transactions.push(createTransaction(i));
+      }
+      saveState();
+    }
+
+    render();
+  </script>
+</body>
+</html>
